@@ -6,6 +6,7 @@
 // Usage: bun run live
 //   VM_LIVE_ROOT   scratch directory (default: a folder under the OS temp dir; /tmp can be small)
 //   OPENCODE_BIN   OpenCode binary (default: opencode)
+//   VM_LIVE_PACKAGE  plugin spec to load instead of this clone, e.g. github:owner/repo#v0.1.0
 //
 // The config is the shipped examples/opencode.snippet.json, with the package path and mock
 // base URLs filled in. Scenarios cover the tool path, command and API launches, explicit models
@@ -152,7 +153,8 @@ const snippet = JSON.parse(
   await readFile(path.join(repo, "examples", "opencode.snippet.json"), "utf8"),
 );
 const plugin = snippet.plugins[0];
-plugin.package = repo;
+// VM_LIVE_PACKAGE overrides the package spec, e.g. "github:ABWalters/opencode-virtual-models#v0.1.0".
+plugin.package = process.env.VM_LIVE_PACKAGE ?? repo;
 // An unknown option, to check that the plugin warns about it.
 plugin.options.unknownProbe = true;
 
