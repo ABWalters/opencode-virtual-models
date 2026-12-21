@@ -189,8 +189,9 @@ for (const [name, content] of Object.entries(commands)) {
   await writeFile(path.join(home, ".config", "opencode", "commands", `${name}.md`), content);
 }
 
+// Only PATH is inherited, so real keys in the caller's environment never reach OpenCode.
 const env: Record<string, string> = {
-  ...(process.env as Record<string, string>),
+  PATH: process.env.PATH ?? "",
   HOME: home,
   XDG_CONFIG_HOME: path.join(home, ".config"),
   XDG_DATA_HOME: path.join(home, ".local", "share"),
@@ -201,7 +202,6 @@ const env: Record<string, string> = {
   OPENAI_API_KEY: "local-mock-key",
   OPENCODE_SERVER_PASSWORD: password,
 };
-delete env.OPENCODE_CONFIG_DIR;
 
 // ---- OpenCode server and API ---------------------------------------------------------------
 
