@@ -1,20 +1,26 @@
 {
   "name": "opencode-virtual-models",
   "version": "0.1.0",
+  "private": true,
   "description": "Virtual models that follow your main model: OpenCode subagents resolve to a team of models chosen by the root session's model.",
   "keywords": [
     "opencode",
     "opencode-plugin",
     "subagent",
-    "model-routing"
+    "model-routing",
+    "ai-agents",
+    "llm"
   ],
   "license": "MIT",
   "author": "ABWalters",
+  "homepage": "https://github.com/ABWalters/opencode-virtual-models#readme",
+  "bugs": {
+    "url": "https://github.com/ABWalters/opencode-virtual-models/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ABWalters/opencode-virtual-models.git"
   },
-  "private": true,
   "type": "module",
   "exports": {
     "./server": "./src/server.ts",

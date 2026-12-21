@@ -1,5 +1,7 @@
 # AGENTS.md
 
+This is a public repository. Never commit personal details, machine paths, hosts, secrets or private project names.
+
 An OpenCode server plugin that resolves `virtual/<role>` models to a team's concrete model, chosen
 by the root session's model. Read `README.md` for behaviour.
 

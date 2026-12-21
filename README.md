@@ -119,6 +119,11 @@ bun run check   # typecheck, unit tests, formatting
 bun run live    # isolated live check against the real OpenCode binary (needs `opencode` on PATH)
 ```
 
+## Contributing and security
+
+Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities
+privately, as described in [SECURITY.md](SECURITY.md).
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
