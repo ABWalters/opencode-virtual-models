@@ -35,10 +35,31 @@ GPT-6.2 Sol. With an OpenAI main model, the same roles run OpenAI models.
 
 ## Install
 
-This package is not on npm yet. Clone it, then add the plugin to your OpenCode config
-(`~/.config/opencode/opencode.json`, or `$OPENCODE_CONFIG_DIR`). The full example is
-[`examples/opencode.snippet.json`](examples/opencode.snippet.json). Its `package` path must
-point at your clone.
+This package is not on npm. Add the release tag to your OpenCode config
+(`~/.config/opencode/opencode.json`, or `$OPENCODE_CONFIG_DIR`). OpenCode fetches it from GitHub
+on first start and caches it. The full example is
+[`examples/opencode.snippet.json`](examples/opencode.snippet.json).
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": [
+    {
+      "package": "github:ABWalters/opencode-virtual-models#v0.1.0",
+      "options": {
+        "teams": {
+          "anthropic": { "implementer": "anthropic/claude-haiku-5-5#medium" }
+        },
+        "rules": [{ "parent": { "provider": "anthropic" }, "team": "anthropic" }]
+      }
+    }
+  ]
+}
+```
+
+The `#v0.1.0` tag pins the version. To upgrade, change the tag to a newer release (see [CHANGELOG.md](CHANGELOG.md)) and
+restart OpenCode. `opencode plugin check` reports newer tags. For development, set `package` to a
+path to your clone instead.
 
 Optional: copy the sample agents into `~/.config/opencode/agents/`. An agent with
 `model: virtual/implementer` runs the team's `implementer` model when it starts:
