@@ -1,0 +1,30 @@
+# Team file for opencode-virtual-models. Copy it to ~/.config/opencode/virtual-models.yaml
+# (or point the plugin option `config` at another path).
+#
+# A subagent configured as `virtual/<role>` runs the model its root session's team gives that
+# role. The root session's model chooses the team (see `rules`). Nothing else changes the choice.
+#
+# Model refs are `provider/model` or `provider/model#variant`. A variant is an effort level the
+# model supports (low, medium, high, xhigh or max). Every model a team names must be set up in
+# OpenCode. Look up IDs with `opencode models`.
+#
+# There is no fallback team: a root model that matches no rule, or a team without the role,
+# makes the subagent call fail.
+
+teams:
+  anthropic:
+    implementer: anthropic/claude-haiku-5-5#medium
+    reviewer: anthropic/claude-sonnet-5-5#high
+    # Cross-provider: the second opinion comes from another model family.
+    oracle: openai/gpt-6.2-sol#high
+  openai:
+    implementer: openai/gpt-6.1-terra#medium
+    reviewer: openai/gpt-6.2-sol#high
+    oracle: openai/gpt-6.2-sol#xhigh
+
+# The most specific rule wins: provider plus model beats provider alone.
+rules:
+  - parent: { provider: anthropic }
+    team: anthropic
+  - parent: { provider: openai }
+    team: openai
