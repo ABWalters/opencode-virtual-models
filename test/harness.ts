@@ -1,26 +1,49 @@
-// Fake OpenCode context for the plugin's hook. Sessions and agent models are plain data.
+// Fake OpenCode context for the plugin. Sessions, agents and the default model are plain data;
+// `switchModel` writes back into the sessions, as OpenCode does.
 
 import plugin from "../src/server.ts";
-import type { Model, PluginContext, SessionInfo, ToolEvent } from "../src/context.ts";
+import type {
+  DefaultModel,
+  Model,
+  PluginContext,
+  PromptEvent,
+  SessionInfo,
+  ToolEvent,
+} from "../src/context.ts";
 
 export type Sessions = Record<string, SessionInfo>;
 
-export function fakeContext(
-  sessions: Sessions,
-  agentModels: Record<string, Model | undefined> = {},
-  options?: Record<string, unknown>,
-) {
-  const hooks: { tool?: (event: ToolEvent) => Promise<void> } = {};
+export async function loadPlugin(input: {
+  options?: Record<string, unknown>;
+  sessions: Sessions;
+  agents?: Record<string, Model | undefined>;
+  defaultModel?: DefaultModel;
+}) {
+  const hooks: {
+    tool?: (event: ToolEvent) => Promise<void>;
+    prompt?: (event: PromptEvent) => void | Promise<void>;
+  } = {};
+  const switches: Array<{ sessionID: string; model: Model }> = [];
+  const { sessions } = input;
   const ctx: PluginContext = {
-    options,
+    options: input.options,
     session: {
       get: async ({ sessionID }) => {
         const session = sessions[sessionID];
         if (!session) throw new Error(`no session ${sessionID}`);
         return session;
       },
+      switchModel: async ({ sessionID, model }) => {
+        sessions[sessionID]!.model = model;
+        switches.push({ sessionID, model });
+      },
+      hook: async (_name, callback) => {
+        hooks.prompt = callback;
+        return { dispose: async () => {} };
+      },
     },
-    agent: { get: async ({ agentID }) => ({ data: { model: agentModels[agentID] } }) },
+    agent: { get: async ({ agentID }) => ({ data: { model: input.agents?.[agentID] } }) },
+    model: { default: { get: () => input.defaultModel } },
     tool: {
       hook: async (_name, callback) => {
         hooks.tool = callback;
@@ -28,31 +51,22 @@ export function fakeContext(
       },
     },
   };
-  return { ctx, hooks };
-}
-
-/** Loads the plugin against `yaml` as its team file and returns a runner for the tool hook. */
-export async function loadPlugin(
-  yaml: string,
-  sessions: Sessions,
-  agentModels: Record<string, Model | undefined> = {},
-  options: Record<string, unknown> = {},
-) {
-  const { ctx, hooks } = fakeContext(sessions, agentModels, {
-    config: "/virtual/teams.yaml",
-    ...options,
-  });
-  const cleanup = await plugin.setup(ctx, async () => yaml);
+  const cleanup = await plugin.setup(ctx);
   return {
     cleanup,
+    switches,
     /** Runs the `execute.before` hook for `tool` and returns the input it leaves behind. */
-    async call(tool: string, sessionID: string, input: unknown): Promise<unknown> {
-      const event: ToolEvent = { tool, sessionID, input };
+    async call(tool: string, sessionID: string, toolInput: unknown): Promise<unknown> {
+      const event: ToolEvent = { tool, sessionID, input: toolInput };
       await hooks.tool!(event);
       return event.input;
     },
-    subagent(sessionID: string, input: unknown): Promise<unknown> {
-      return this.call("subagent", sessionID, input);
+    subagent(sessionID: string, toolInput: unknown): Promise<unknown> {
+      return this.call("subagent", sessionID, toolInput);
+    },
+    /** Runs the `prompt` hook for a session. */
+    async prompt(sessionID: string): Promise<void> {
+      await hooks.prompt!({ sessionID });
     },
   };
 }

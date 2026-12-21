@@ -1,0 +1,27 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": [
+    {
+      "package": "/path/to/opencode-virtual-models",
+      "options": {
+        "teams": {
+          "anthropic": {
+            "implementer": "anthropic/claude-haiku-5-5#medium",
+            "reviewer": "anthropic/claude-sonnet-5-5#high",
+            "oracle": "openai/gpt-6.2-sol#high"
+          },
+          "openai": {
+            "implementer": "openai/gpt-6.1-terra#medium",
+            "reviewer": "openai/gpt-6.2-sol#high",
+            "oracle": "openai/gpt-6.2-sol#xhigh"
+          }
+        },
+        "rules": [
+          { "parent": { "provider": "anthropic" }, "team": "anthropic" },
+          { "parent": { "provider": "openai" }, "team": "openai" }
+        ],
+        "lockedRoles": []
+      }
+    }
+  ]
+}

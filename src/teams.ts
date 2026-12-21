@@ -1,5 +1,5 @@
-// Team file model: parsing and validation, team choice from the root model, and role lookup.
-// Pure: no OpenCode or file access, so the rules are tested without a running session.
+// Team model: validation of the `teams` and `rules` options, team choice from a parent model,
+// and role lookup. Pure: no OpenCode or file access, so the rules are tested without a session.
 
 export type ModelRef = { provider: string; model: string; variant?: string };
 export type Rule = { provider: string; model?: string; team: string };
@@ -7,7 +7,7 @@ export type Teams = {
   teams: Record<string, Record<string, ModelRef>>;
   rules: Rule[];
 };
-/** The root session's model: the only input that chooses a team. */
+/** The parent model: the only input that chooses a team. */
 export type Parent = { providerID: string; id: string };
 
 export const ROLE = /^[a-z][a-z0-9-]*$/;
@@ -25,33 +25,29 @@ export function parseRef(text: string): ModelRef | undefined {
 export const formatRef = (ref: ModelRef) =>
   `${ref.provider}/${ref.model}${ref.variant ? `#${ref.variant}` : ""}`;
 
-export function parseTeams(text: string, source = "virtual-models.yaml"): Teams {
+/** Validates `{ teams, rules }` as given in plugin options. `source` names it in errors. */
+export function parseTeams(value: unknown, source = "options"): Teams {
   function fail(message: string): never {
     throw new Error(`virtual-models: ${source}: ${message}`);
   }
-  let doc: unknown;
-  try {
-    doc = Bun.YAML.parse(text);
-  } catch (error) {
-    fail(`not valid YAML (${error instanceof Error ? error.message : String(error)})`);
-  }
-  if (!isObject(doc) || !isObject(doc.teams) || !Array.isArray(doc.rules)) {
+  if (!isObject(value) || !isObject(value.teams) || !Array.isArray(value.rules)) {
     fail("expected a `teams` map and a `rules` list");
   }
+  const doc = value;
   const teams: Teams["teams"] = {};
-  for (const [name, roles] of Object.entries(doc.teams)) {
+  for (const [name, roles] of Object.entries(doc.teams as Record<string, unknown>)) {
     if (!isObject(roles) || Object.keys(roles).length === 0) {
       fail(`team ${name} must map roles to models`);
     }
     teams[name] = {};
-    for (const [role, value] of Object.entries(roles)) {
+    for (const [role, model] of Object.entries(roles)) {
       if (!ROLE.test(role)) fail(`team ${name}: invalid role name ${JSON.stringify(role)}`);
-      const ref = typeof value === "string" ? parseRef(value) : undefined;
-      if (!ref) fail(`team ${name} role ${role}: invalid model ref ${JSON.stringify(value)}`);
+      const ref = typeof model === "string" ? parseRef(model) : undefined;
+      if (!ref) fail(`team ${name} role ${role}: invalid model ref ${JSON.stringify(model)}`);
       teams[name]![role] = ref;
     }
   }
-  const rules = doc.rules.map((raw, index): Rule => {
+  const rules = (doc.rules as unknown[]).map((raw, index): Rule => {
     const parent = isObject(raw) ? raw.parent : undefined;
     if (
       !isObject(raw) ||
