@@ -14,17 +14,25 @@ been changed. Work through this list before changing it. The owner makes the fin
 - [x] Repo description and topics set.
 - [x] No repository secrets exist.
 
-## Blocked until public (this plan does not offer them on a private repo)
+## Public settings
 
-Apply these right after the visibility change. Each returned 403 or 422 while private:
+The repo became public for stage 1 of the release flow. These were blocked while private and are
+now applied:
 
-- [ ] Branch protection or a ruleset on `main`: pull requests required, no force-push, no deletion,
-      required status checks.
-- [ ] Tag protection for release tags.
-- [ ] Fork pull request approval for all outside collaborators
-      (`PUT repos/ABWalters/opencode-virtual-models/actions/permissions/fork-pr-contributor-approval`).
-- [ ] Secret scanning with push protection (`security_and_analysis`), if the API still reports it
-      as unavailable once public.
+- [x] Private vulnerability reporting enabled.
+- [x] Secret scanning and push protection enabled.
+- [x] Fork pull request approval: `all_external_contributors`.
+- [x] Ruleset `protect-release-tags`: tags `v*` cannot be updated or deleted (existing; creation is
+      not restricted, which is fine while the owner is the only writer).
+- [x] Ruleset `protect-main`: no deletion, no force-push. It does not require pull requests, so
+      the owner can still push directly.
+
+Still open: pull requests and required status checks on `main` (would change how the owner pushes).
+
+## Release
+
+- [x] `v0.1.0` tag and GitHub release, created locally with `gh`. There is no release workflow: there
+      is no build artifact and no publish, and the owner runs the same checks locally.
 
 ## Verify
 
