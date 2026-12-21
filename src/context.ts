@@ -11,7 +11,8 @@ export type ToolEvent = { tool: string; sessionID: string; input: unknown };
 /** A `session.hook("prompt")` event: the session about to receive a prompt. */
 export type PromptEvent = { sessionID: string };
 
-export type DefaultModel = { providerID: string; modelID: string };
+/** The server default model, as `model.default()` returns it in `data` (null when none is set). */
+export type DefaultModel = { providerID: string; id: string };
 export type SessionInfo = { id: string; parentID?: string; agent?: string; model?: Model };
 
 export type PluginContext = {
@@ -26,9 +27,7 @@ export type PluginContext = {
   };
   agent: { get(input: { agentID: string }): Promise<{ data: { model?: Model } }> };
   model: {
-    default: {
-      get(): DefaultModel | undefined | Promise<DefaultModel | undefined>;
-    };
+    default(): Promise<{ data: DefaultModel | null }>;
   };
   tool: {
     hook(

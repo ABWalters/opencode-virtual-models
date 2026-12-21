@@ -5,7 +5,7 @@ import type { Model, SessionInfo } from "../src/context.ts";
 import type { Sessions } from "./harness.ts";
 
 const haikuMedium: Model = { providerID: "anthropic", id: "claude-haiku-5-5", variant: "medium" };
-const openaiDefault = { providerID: "openai", modelID: "gpt-6.2-sol" };
+const openaiDefault = { providerID: "openai", id: "gpt-6.2-sol" };
 const sessions = (root: Model | undefined, child?: SessionInfo): Sessions => ({
   root: { id: "root", model: root, agent: "orchestrator" },
   child: child ?? {
@@ -105,7 +105,7 @@ test("a root with no model and a bound agent uses the team of the server default
     options,
     sessions: data,
     agents: { implementer: virtual("implementer") },
-    defaultModel: { providerID: "anthropic", modelID: "claude-opus-5-5" },
+    defaultModel: { providerID: "anthropic", id: "claude-opus-5-5" },
   });
   await plugin.prompt("root");
   expect(plugin.switches).toEqual([{ sessionID: "root", model: haikuMedium }]);
@@ -132,7 +132,7 @@ test("a root with an explicit model keeps it, even when its agent is bound to a 
       },
     },
     agents: { implementer: virtual("implementer") },
-    defaultModel: { providerID: "anthropic", modelID: "claude-opus-5-5" },
+    defaultModel: { providerID: "anthropic", id: "claude-opus-5-5" },
   });
   await plugin.prompt("root");
   expect(plugin.switches).toEqual([]);

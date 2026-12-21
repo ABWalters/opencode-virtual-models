@@ -35,10 +35,10 @@ export async function resolvePrompt(
   if (session.model !== undefined || session.agent === undefined) return;
   const role = (await ctx.agent.get({ agentID: session.agent })).data.model;
   if (role?.providerID !== VIRTUAL) return;
-  const fallback = await ctx.model.default.get();
+  const fallback = (await ctx.model.default()).data;
   // Without a server default there is no team to choose; OpenCode reports its own error.
-  if (fallback === undefined) return;
-  const parent: Parent = { providerID: fallback.providerID, id: fallback.modelID };
+  if (!fallback) return;
+  const parent: Parent = { providerID: fallback.providerID, id: fallback.id };
   const ref = resolveRole(config, parent, role.id);
   await ctx.session.switchModel({ sessionID: session.id, model: toModel(ref) });
 }

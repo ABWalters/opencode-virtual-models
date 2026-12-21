@@ -43,7 +43,7 @@ export async function loadPlugin(input: {
       },
     },
     agent: { get: async ({ agentID }) => ({ data: { model: input.agents?.[agentID] } }) },
-    model: { default: { get: () => input.defaultModel } },
+    model: { default: async () => ({ data: input.defaultModel ?? null }) },
     tool: {
       hook: async (_name, callback) => {
         hooks.tool = callback;
