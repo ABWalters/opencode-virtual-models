@@ -5,6 +5,16 @@ This is a public repository. Never commit personal details, machine paths, hosts
 An OpenCode server plugin that resolves `virtual/<role>` models to a team's concrete model, chosen
 by the root session's model. Read `README.md` for behaviour.
 
+## Public repo
+
+This repo is public (or will be).
+
+- Keep personal config, details and data out of everything, including mocks, designs, fixtures
+  and sample data. Use made-up examples.
+- Never commit secrets or personal or sensitive information.
+- Design secrets handling, CI workflows and automation to resist attack, including from
+  untrusted pull requests and input.
+
 ## Layout
 
 - `src/server.ts`: plugin entry (`opencode-virtual-models/server`). Registers the `subagent` tool hook
